@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { verifyPassword } from '@/lib/password'
+import { toStringArray } from '@/lib/catalog/json-array'
 
 export async function POST(request: Request) {
   const body = await request.json()
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
       createdAt: user.createdAt.toISOString(),
       profileImage: user.profileImageUrl ?? undefined,
       isActive: user.isActive,
-      lastViewedItems: user.lastViewedProductIds ?? [],
+      lastViewedItems: toStringArray(user.lastViewedProductIds),
       reviews: user.reviews.map((r) => ({
         id: r.id,
         text: r.text,

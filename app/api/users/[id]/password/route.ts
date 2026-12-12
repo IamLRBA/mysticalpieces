@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
 import { hashPassword } from '@/lib/password'
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
+
   const { id } = await params
   const body = await request.json()
   const newPassword = String(body.newPassword || '')

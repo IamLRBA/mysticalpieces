@@ -1,9 +1,19 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAdmin, isAdminRequest } from '@/lib/admin-auth'
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const body = await request.json()
+  // Customers may only change their own profile picture; everything else is admin-only.
+  const admin = await isAdminRequest(request)
+  if (!admin) {
+    for (const key of Object.keys(body ?? {})) {
+      if (key !== 'profileImageUrl') {
+        return NextResponse.json({ error: 'Admin sign-in required' }, { status: 401 })
+      }
+    }
+  }
   const data: {
     fullName?: string
     phone?: string
@@ -43,7 +53,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   return res
 }
 
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
+
   const { id } = await params
   await prisma.user.delete({ where: { id } })
   const res = NextResponse.json({ ok: true })

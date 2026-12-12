@@ -8,7 +8,7 @@
   "theme_color": "#27272A",
   "icons": [
     {
-      "src": "/assets/images/branding/logo-dark.png",
+      "src": "/assets/images/branding/logo-dark-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

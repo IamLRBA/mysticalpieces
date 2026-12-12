@@ -11,7 +11,7 @@
 const { PrismaClient } = require('@prisma/client')
 
 async function main() {
-  const prisma = new PrismaClient()
+  const prisma = new PrismaClient({ adapter: new (require('@prisma/adapter-pg').PrismaPg)({ connectionString: process.env.DATABASE_URL }) })
   try {
     const products = await prisma.product.findMany({ take: 5 })
     console.log(`Connected. Found ${products.length} product(s).`)

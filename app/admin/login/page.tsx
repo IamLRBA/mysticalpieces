@@ -15,12 +15,12 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setLoading(true)
 
-    const success = AuthManager.adminLogin(username, password)
+    const success = await AuthManager.adminLogin(username, password)
     
     if (success) {
       router.push('/admin/dashboard')

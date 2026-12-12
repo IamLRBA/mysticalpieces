@@ -12,9 +12,15 @@
     "import:products": "node scripts/import-products-from-json.js",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
-    "db:push": "prisma db push"
+    "db:push": "prisma db push",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.21.0",
+    "@prisma/adapter-better-sqlite3": "^6.19.2",
+    "@prisma/adapter-d1": "^6.19.2",
     "@prisma/client": "^6.19.2",
     "@sendgrid/mail": "^8.1.6",
     "@tabler/icons-react": "^3.35.0",
@@ -36,6 +42,7 @@
     "@types/react-dom": "latest",
     "autoprefixer": "latest",
     "postcss": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "wrangler": "^4.173.1"
   }
 }

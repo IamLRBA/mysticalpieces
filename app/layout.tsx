@@ -66,9 +66,12 @@ export const metadata: Metadata = {
     google: 'your-google-verification-code',
   },
   icons: {
-    icon: '/assets/images/branding/logo-dark.png',
-    shortcut: '/assets/images/branding/logo-dark.png',
-    apple: '/assets/images/branding/logo-dark.png',
+    icon: [
+      { url: '/assets/images/branding/logo-dark-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/assets/images/branding/logo-dark-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: '/assets/images/branding/logo-dark-32.png',
+    apple: '/assets/images/branding/logo-dark-180.png',
   },
 }
 
@@ -88,9 +91,6 @@ export default function RootLayout({
         <meta property="og:image:alt" content="MysticalPIECES social brand image" />
         <meta name="twitter:image" content="https://www.mysticalpieces.com/social-brand.jpg" />
         <meta name="twitter:image:alt" content="MysticalPIECES social brand image" />
-        <link rel="icon" type="image/png" href="/assets/images/branding/logo-dark.png" />
-        <link rel="shortcut icon" href="/assets/images/branding/logo-dark.png" />
-        <link rel="apple-touch-icon" href="/assets/images/branding/logo-dark.png" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#27272A" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5" />

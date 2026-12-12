@@ -2,13 +2,13 @@
 // Prisma schema: products, users, orders, reviews, admin, product images
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  engineType      = "client"
 }
 
 datasource db {
-  provider = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
 // ---------------------------------------------------------------------------
@@ -52,7 +52,7 @@ model User {
   passwordHash         String    @map("password_hash")
   profileImageUrl      String?   @map("profile_image_url")
   isActive             Boolean   @default(true) @map("is_active")
-  lastViewedProductIds String[]  @default([]) @map("last_viewed_product_ids")
+  lastViewedProductIds Json      @default("[]") @map("last_viewed_product_ids")
   createdAt            DateTime  @default(now()) @map("created_at")
   updatedAt            DateTime  @updatedAt @map("updated_at")
 
@@ -110,8 +110,8 @@ model Product {
   originalPriceUgx  Int?     @map("original_price_ugx")
   stockQty          Int      @default(0) @map("stock_qty")
   inventoryMode     InventoryMode @default(UNIQUE) @map("inventory_mode")
-  sizes             String[]
-  colors            String[]
+  sizes             Json
+  colors            Json
   isActive          Boolean  @default(true) @map("is_active")
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
@@ -266,4 +266,18 @@ model ProductRemoval {
   @@index([removedAt])
   @@index([reason])
   @@map("product_removals")
+}
+
+// ---------------------------------------------------------------------------
+// Uploaded files (product photos), served from /media/<key>
+// ---------------------------------------------------------------------------
+
+model MediaFile {
+  key         String   @id
+  contentType String   @map("content_type")
+  size        Int
+  data        Bytes
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("media_files")
 }

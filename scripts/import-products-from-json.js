@@ -14,7 +14,7 @@ const { loadEnvConfig } = require('@next/env')
 loadEnvConfig(process.cwd())
 const { PrismaClient } = require('@prisma/client')
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient({ adapter: new (require('@prisma/adapter-pg').PrismaPg)({ connectionString: process.env.DATABASE_URL }) })
 
 function loadProductsJson() {
   const jsonPath = path.join(process.cwd(), 'data', 'products.json')

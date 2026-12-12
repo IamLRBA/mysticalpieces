@@ -15,7 +15,7 @@ const fashionVideos = [
     description: 'Transform your everyday look into elegant evening wear',
     src: '/assets/videos/fashion/styling-casual-elegant.mp4',
     thumbnail: '/assets/images/videos/fashion/styling-casual-elegant-cover.jpg',
-    duration: '4:55'
+    duration: '0:35'
   },
   {
     id: 2,
@@ -23,7 +23,7 @@ const fashionVideos = [
     description: 'Complete guide to accessorizing with jewelry and handbags',
     src: '/assets/videos/fashion/accessorizing-guide.mp4',
     thumbnail: '/assets/images/videos/fashion/accessorizing-guide-cover.jpg',
-    duration: '1:09'
+    duration: '0:26'
   },
   {
     id: 3,
@@ -31,7 +31,7 @@ const fashionVideos = [
     description: 'Mastering color coordination for different seasons',
     src: '/assets/videos/fashion/color-coordination-seasonal.mp4',
     thumbnail: '/assets/images/videos/fashion/color-coordination-seasonal-cover.jpg',
-    duration: '7:05'
+    duration: '0:35'
   },
   {
     id: 4,
@@ -39,15 +39,15 @@ const fashionVideos = [
     description: 'Dress for your body type with confidence',
     src: '/assets/videos/fashion/body-type-styling.mp4',
     thumbnail: '/assets/images/videos/fashion/body-type-styling-cover.jpg',
-    duration: '09:07'
+    duration: '0:44'
   },
   {
     id: 5,
-    title: 'Wisdom Kaye - "Fashion Ananlysis"',
-    description: 'Wisdom Kaye Breaks Down The Outfits That Made Him Famous (And A Multimillionaire)',
+    title: 'Street Style - "Urban Edge"',
+    description: 'Everyday details that make an outfit feel effortless',
     src: '/assets/videos/fashion/fashion-analysis.mp4',
     thumbnail: '/assets/images/videos/fashion/fashion-analysis-cover.jpg',
-    duration: '8:45'
+    duration: '0:35'
   }
 ]
 
@@ -109,6 +109,8 @@ export default function FashionVideoSection({ embedded = false }: FashionVideoSe
         })
     }
     el.addEventListener('canplay', onCanPlay)
+    // With preload="none" the browser won't fetch until playback is requested.
+    if (shouldPlayAfterLoadRef.current) onCanPlay()
     return () => el.removeEventListener('canplay', onCanPlay)
   }, [mediaSrc])
 

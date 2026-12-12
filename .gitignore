@@ -113,3 +113,7 @@ public/assets/videos/fashion/fashion-analysis.mp4
 public/assets/videos/fashion/color-coordination-seasonal.mp4 
 public/assets/videos/fashion/styling-casual-elegant.mp4
 public/assets/videos/**/*.mp4
+!public/assets/videos/fashion/*.mp4
+.open-next/
+.wrangler/
+.dev.vars

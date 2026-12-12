@@ -38,7 +38,8 @@ export default function SafeImage({
 }: SafeImageProps) {
   const resolved = src && src.length > 0 ? src : PLACEHOLDER
 
-  if (resolved.startsWith('data:')) {
+  // Inline photos and uploaded product photos (already web-sized, served from storage)
+  if (resolved.startsWith('data:') || resolved.startsWith('/media/')) {
     const dataClassName = fill
       ? `absolute inset-0 h-full w-full ${className}`.trim()
       : className
