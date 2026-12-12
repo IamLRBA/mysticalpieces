@@ -1,6 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mysticalpieces",
+  "account_id": "a29c8cdf3e81bea6ba14939a8523a6af",
+  "routes": [
+    { "pattern": "mysticalpieces.com", "custom_domain": true },
+    { "pattern": "www.mysticalpieces.com", "custom_domain": true }
+  ],
   "main": "worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -15,7 +20,7 @@
     {
       "binding": "DB",
       "database_name": "mysticalpieces",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "c1614f1a-b9d3-42cc-87bb-051dd0a20734",
       "migrations_dir": "migrations"
     }
   ],
