@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
 import { fulfillDeliveredOrderItems } from '@/lib/catalog/fulfill-order'
 import { prismaOrderToClientOrder } from '@/lib/orders/prisma-order-map'
 import {
@@ -32,6 +33,9 @@ const STEPS: Record<
 }
 
 export async function PATCH(request: Request, ctx: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
+
   try {
     const { id } = await ctx.params
     const body = (await request.json()) as PatchBody

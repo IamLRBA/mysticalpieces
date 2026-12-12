@@ -1,4 +1,12 @@
 import { ImageResponse } from 'next/og'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
+// Built once at build time from the logos in /public, so the build doesn't depend on the live site.
+async function logoDataUrl(name: string): Promise<string> {
+  const bytes = await readFile(join(process.cwd(), 'public/assets/images/branding', name))
+  return `data:image/png;base64,${bytes.toString('base64')}`
+}
 
 export const size = {
   width: 1200,
@@ -9,7 +17,8 @@ export const contentType = 'image/png'
 
 export const alt = 'MysticalPIECES social preview card'
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const [logoDark, logoLight] = await Promise.all([logoDataUrl('logo-dark-512.png'), logoDataUrl('logo-light-512.png')])
   return new ImageResponse(
     (
       <div
@@ -47,7 +56,7 @@ export default function OpenGraphImage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ fontSize: 20, letterSpacing: 2, color: '#3f3f46' }}>LIGHT MODE</div>
             <img
-              src="https://www.mysticalpieces.com/assets/images/branding/logo-dark.png"
+              src={logoDark}
               alt="MysticalPIECES logo dark"
               style={{
                 width: 420,
@@ -77,7 +86,7 @@ export default function OpenGraphImage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ fontSize: 20, letterSpacing: 2, color: '#a1a1aa' }}>DARK MODE</div>
             <img
-              src="https://www.mysticalpieces.com/assets/images/branding/logo-light.png"
+              src={logoLight}
               alt="MysticalPIECES logo light"
               style={{
                 width: 420,

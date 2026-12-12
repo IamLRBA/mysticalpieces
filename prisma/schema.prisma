@@ -2,7 +2,9 @@
 // Prisma schema: products, users, orders, reviews, admin, product images
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+  engineType      = "client"
 }
 
 datasource db {

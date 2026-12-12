@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
+import { storeProductImages } from '@/lib/media-store'
 import type { RemovalReason } from '@prisma/client'
 import { toCatalogProduct, productIncludeVariants } from '@/lib/catalog/product-map'
 import { canDeleteMultiProduct, isMultiInventory, sumVariantStock } from '@/lib/inventory'
@@ -20,9 +22,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 }
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
+
   const { id } = await params
   const body = await request.json()
   const inv = resolveInventoryFromBody(body)
+  const imageUrls = await storeProductImages(body.images)
 
   const updated = await prisma.$transaction(async (tx) => {
     const product = await tx.product.update({
@@ -44,7 +50,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         isActive: body.isActive !== false,
         images: {
           deleteMany: {},
-          create: (body.images ?? []).map((url: string, index: number) => ({
+          create: imageUrls.map((url: string, index: number) => ({
             url,
             sortOrder: index,
           })),
@@ -70,6 +76,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 const VALID_REMOVAL_REASONS: RemovalReason[] = ['PRODUCT_BOUGHT', 'MISTAKENLY_POSTED', 'DISCONTINUED']
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
+
   const { id } = await params
   let reason: RemovalReason = 'MISTAKENLY_POSTED'
   try {

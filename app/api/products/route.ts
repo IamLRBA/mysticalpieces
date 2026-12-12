@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
+import { storeProductImages } from '@/lib/media-store'
 import { CATEGORY_SUBCATEGORY_SLUGS } from '@/lib/catalog/category-subcategories'
 import { toCatalogProduct, productIncludeVariants } from '@/lib/catalog/product-map'
 import type { CatalogProduct } from '@/lib/catalog/types'
@@ -73,6 +75,11 @@ async function handleProductsGet(request: Request) {
   const takeOneProductImage = firstImageOnly || storefrontCatalogOneImage
 
   const privateNoStore = includeInactive
+
+  if (includeInactive) {
+    const denied = await requireAdmin(request)
+    if (denied) return denied
+  }
 
   const where = {
     ...(category ? { category } : {}),
@@ -214,8 +221,12 @@ async function handleProductsGet(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
+
   const body = await request.json()
   const inv = resolveInventoryFromBody(body)
+  const imageUrls = await storeProductImages(body.images)
 
   const created = await prisma.$transaction(async (tx) => {
     const product = await tx.product.create({
@@ -236,7 +247,7 @@ export async function POST(request: Request) {
         colors: inv.colors,
         isActive: body.isActive !== false,
         images: {
-          create: (body.images ?? []).map((url: string, index: number) => ({
+          create: imageUrls.map((url: string, index: number) => ({
             url,
             sortOrder: index,
           })),

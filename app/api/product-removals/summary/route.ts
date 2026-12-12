@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
 
 /** Admin-facing counts of catalog removals by reason (e.g. sold via delivered orders). */
-export async function GET() {
+export async function GET(request: Request) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
+
   try {
     const rows = await prisma.productRemoval.groupBy({
       by: ['reason'],

@@ -29,10 +29,6 @@ export interface Admin {
   password: string
 }
 
-const ADMIN_CREDENTIALS: Admin = {
-  username: 'IamMYSTICAL',
-  password: 'Mystic@l1212'
-}
 
 export class AuthManager {
   private static USERS_KEY = 'mysticalpieces_users'
@@ -268,20 +264,30 @@ export class AuthManager {
   }
 
   // Admin Management
-  static adminLogin(username: string, password: string): boolean {
-    if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(this.ADMIN_KEY, 'true')
-        window.dispatchEvent(new CustomEvent('adminStateChanged'))
-      }
-      return true
+  /** Signs in on the server (sets an HttpOnly session cookie). */
+  static async adminLogin(username: string, password: string): Promise<boolean> {
+    try {
+      const res = await fetch('/api/admin/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      })
+      if (!res.ok) return false
+    } catch {
+      return false
     }
-    return false
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(this.ADMIN_KEY, 'true')
+      window.dispatchEvent(new CustomEvent('adminStateChanged'))
+    }
+    return true
   }
 
   static adminLogout(): void {
     if (typeof window === 'undefined') return
+    const wasAdmin = localStorage.getItem(this.ADMIN_KEY) === 'true'
     localStorage.removeItem(this.ADMIN_KEY)
+    if (wasAdmin) void fetch('/api/admin/session', { method: 'DELETE' }).catch(() => {})
     window.dispatchEvent(new CustomEvent('adminStateChanged'))
   }
 

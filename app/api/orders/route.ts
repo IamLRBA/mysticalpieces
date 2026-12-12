@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
 import { prismaOrderToClientOrder } from '@/lib/orders/prisma-order-map'
 import { notifyNewOrderPlaced } from '@/lib/orders/notify-new-order'
 
-export async function GET() {
+export async function GET(request: Request) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
+
   try {
     const rows = await prisma.order.findMany({
       orderBy: { createdAt: 'desc' },
