@@ -9,7 +9,7 @@
     "binding": "ASSETS",
     "html_handling": "none",
     "not_found_handling": "none",
-    "run_worker_first": ["/assets/images/*", "/assets/videos/*"]
+    "run_worker_first": ["/assets/images/*"]
   },
   "d1_databases": [
     {
@@ -20,8 +20,5 @@
     }
   ],
   "images": { "binding": "IMAGES" },
-  "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "mysticalpieces-media" }
-  ],
   "observability": { "enabled": true }
 }

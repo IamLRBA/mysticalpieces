@@ -267,3 +267,17 @@ model ProductRemoval {
   @@index([reason])
   @@map("product_removals")
 }
+
+// ---------------------------------------------------------------------------
+// Uploaded files (product photos), served from /media/<key>
+// ---------------------------------------------------------------------------
+
+model MediaFile {
+  key         String   @id
+  contentType String   @map("content_type")
+  size        Int
+  data        Bytes
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("media_files")
+}
