@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
+import { prisma, withTransaction } from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
 import { storeProductImages } from '@/lib/media-store'
 import type { RemovalReason } from '@prisma/client'
@@ -30,7 +30,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   const inv = resolveInventoryFromBody(body)
   const imageUrls = await storeProductImages(body.images)
 
-  const updated = await prisma.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     const product = await tx.product.update({
       where: { id },
       data: {
@@ -113,7 +113,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     }
   }
 
-  await prisma.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await tx.productRemoval.create({
       data: {
         productId: id,

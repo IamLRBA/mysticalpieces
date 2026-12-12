@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
+import { prisma, withTransaction } from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
 import { fulfillDeliveredOrderItems } from '@/lib/catalog/fulfill-order'
 import { prismaOrderToClientOrder } from '@/lib/orders/prisma-order-map'
@@ -113,7 +113,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
       )
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await withTransaction(async (tx) => {
       const u = await tx.order.update({
         where: { id },
         data: { status: step.to },

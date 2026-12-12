@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
+import { prisma, withTransaction } from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
 import { storeProductImages } from '@/lib/media-store'
 import { CATEGORY_SUBCATEGORY_SLUGS } from '@/lib/catalog/category-subcategories'
@@ -9,6 +9,7 @@ import { inventoryModeToClient } from '@/lib/inventory'
 import { replaceProductVariants, resolveInventoryFromBody } from '@/lib/catalog/product-persist'
 import { getFeaturedCacheMaxAgeSecForCatalog } from '@/lib/featured-rotation'
 import { buildFeaturedRows, getLatestCatalogActivityMs, type FeaturedCatalogProduct } from '@/lib/featured-selection'
+import { toStringArray } from '@/lib/catalog/json-array'
 
 function applyProductCacheHeaders(res: NextResponse, opts: { privateNoStore: boolean }) {
   if (opts.privateNoStore) {
@@ -119,8 +120,8 @@ async function handleProductsGet(request: Request) {
       section: p.section,
       price_ugx: p.priceUgx,
       original_price: p.originalPriceUgx ?? undefined,
-      sizes: p.sizes ?? [],
-      colors: p.colors ?? [],
+      sizes: toStringArray(p.sizes),
+      colors: toStringArray(p.colors),
       images: [],
       description: p.description ?? '',
       condition: p.condition ?? 'Perfect',
@@ -228,7 +229,7 @@ export async function POST(request: Request) {
   const inv = resolveInventoryFromBody(body)
   const imageUrls = await storeProductImages(body.images)
 
-  const created = await prisma.$transaction(async (tx) => {
+  const created = await withTransaction(async (tx) => {
     const product = await tx.product.create({
       data: {
         ...(body.id ? { id: String(body.id) } : {}),

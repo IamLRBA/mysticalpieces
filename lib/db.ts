@@ -1,43 +1,41 @@
-import { PrismaClient } from '@prisma/client'
-import { PrismaPg } from '@prisma/adapter-pg'
+import { PrismaClient, type Prisma } from '@prisma/client'
 
 /**
- * Database client.
+ * Database client (SQLite schema).
  *
- * On a normal Node server one client is shared for the whole process.
- * On Cloudflare Workers a socket can't be reused across requests, so a
- * client is created once per request (keyed on the request's context).
+ * - On Cloudflare Workers the database is Cloudflare D1 (binding `DB`), and a
+ *   client is created once per request, keyed on the request's context.
+ * - On a normal Node server (e.g. the home-server copy) it is a local SQLite
+ *   file given by DATABASE_URL (default: file:./data/mysticalpieces.db).
  */
 
-function connectionString(): string | undefined {
-  try {
-    // Hyperdrive binding when running on Cloudflare
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { getCloudflareContext } = require('@opennextjs/cloudflare')
-    const { env } = getCloudflareContext()
-    if (env?.HYPERDRIVE?.connectionString) return env.HYPERDRIVE.connectionString
-  } catch {
-    /* not on Cloudflare */
-  }
-  return process.env.DATABASE_URL
-}
+type CfContext = { env: Record<string, unknown>; ctx: object }
 
-function createClient() {
-  const adapter = new PrismaPg({ connectionString: connectionString(), max: 5 })
-  return new PrismaClient({
-    adapter,
-    log: process.env.NODE_ENV === 'development' ? ['query', 'warn', 'error'] : ['error'],
-  })
-}
-
-function requestScope(): object | null {
+function cloudflareContext(): CfContext | null {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { getCloudflareContext } = require('@opennextjs/cloudflare')
-    return getCloudflareContext().ctx ?? null
+    const c = getCloudflareContext()
+    return c?.env?.DB ? (c as CfContext) : null
   } catch {
     return null
   }
+}
+
+const logLevels: ('query' | 'warn' | 'error')[] =
+  process.env.NODE_ENV === 'development' ? ['query', 'warn', 'error'] : ['error']
+
+function createD1Client(db: unknown) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { PrismaD1 } = require('@prisma/adapter-d1')
+  return new PrismaClient({ adapter: new PrismaD1(db), log: logLevels })
+}
+
+function createNodeClient() {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { PrismaBetterSQLite3 } = require('@prisma/adapter-better-sqlite3')
+  const url = process.env.DATABASE_URL || 'file:./data/mysticalpieces.db'
+  return new PrismaClient({ adapter: new PrismaBetterSQLite3({ url }), log: logLevels })
 }
 
 const globalForPrisma = globalThis as unknown as {
@@ -46,17 +44,17 @@ const globalForPrisma = globalThis as unknown as {
 }
 
 function getClient(): PrismaClient {
-  const scope = requestScope()
-  if (scope) {
+  const cf = cloudflareContext()
+  if (cf) {
     const map = (globalForPrisma.prismaPerRequest ??= new WeakMap())
-    let client = map.get(scope)
+    let client = map.get(cf.ctx)
     if (!client) {
-      client = createClient()
-      map.set(scope, client)
+      client = createD1Client(cf.env.DB)
+      map.set(cf.ctx, client)
     }
     return client
   }
-  return (globalForPrisma.prisma ??= createClient())
+  return (globalForPrisma.prisma ??= createNodeClient())
 }
 
 export const prisma = new Proxy({} as PrismaClient, {
@@ -66,3 +64,13 @@ export const prisma = new Proxy({} as PrismaClient, {
     return typeof value === 'function' ? value.bind(client) : value
   },
 })
+
+/**
+ * Run several writes together. Cloudflare D1 doesn't support interactive
+ * transactions, so there the steps run one after another (these are small,
+ * admin-only updates); on a Node server a real transaction is used.
+ */
+export async function withTransaction<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+  if (cloudflareContext()) return fn(prisma)
+  return prisma.$transaction(fn)
+}

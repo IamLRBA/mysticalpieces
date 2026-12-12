@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.21.0",
-    "@prisma/adapter-pg": "^6.19.2",
+    "@prisma/adapter-better-sqlite3": "^6.19.2",
+    "@prisma/adapter-d1": "^6.19.2",
     "@prisma/client": "^6.19.2",
     "@sendgrid/mail": "^8.1.6",
     "@tabler/icons-react": "^3.35.0",
@@ -28,7 +29,6 @@
     "lucide-react": "^0.541.0",
     "next": "^16.1.7",
     "nodemailer": "^7.0.11",
-    "pg": "^8.23.1",
     "prisma": "^6.19.2",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
