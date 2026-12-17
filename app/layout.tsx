@@ -95,6 +95,12 @@ export default function RootLayout({
         <meta name="theme-color" content="#27272A" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5" />
         <StructuredData />
+        <script
+          defer
+          src="/om.js"
+          data-key="om_pk_j9k6m7pkmZiwHkEWpVSa7vHFfzwOsU4z"
+          data-api="https://api.staging.open-metrics.com"
+        />
       </head>
       <body className="antialiased" suppressHydrationWarning>
         <Providers>
