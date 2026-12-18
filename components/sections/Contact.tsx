@@ -8,6 +8,7 @@ import { IconBrandWhatsapp } from '@tabler/icons-react'
 import Button from '@/components/ui/Button'
 import ModalCloseButton from '@/components/ui/ModalCloseButton'
 import { SHOP_EMAIL, SHOP_WHATSAPP_E164 } from '@/lib/constants/brand-contact'
+import { currentPage, track } from '@/lib/analytics'
 
 const SHOP_WHATSAPP_WA_ME = SHOP_WHATSAPP_E164.replace('+', '')
 
@@ -26,6 +27,7 @@ export default function Contact() {
   const copyNumber = async (tel: string) => {
     try {
       await navigator.clipboard.writeText(tel)
+      track('phone_number_copy', { page: currentPage() })
       setCopiedTel(tel)
       window.setTimeout(() => setCopiedTel(null), 2000)
     } catch {
@@ -39,28 +41,40 @@ export default function Contact() {
       subtitle: SHOP_EMAIL,
       icon: Mail,
       buttonText: 'Email Us',
-      onClick: () => window.open(`mailto:${SHOP_EMAIL}`, '_blank'),
+      onClick: () => {
+        track('contact_click', { channel: 'email', page: currentPage() })
+        window.open(`mailto:${SHOP_EMAIL}`, '_blank')
+      },
     },
     {
       title: 'ᑭᕼOᑎE',
       subtitle: 'Click to Call',
       icon: Phone,
       buttonText: 'Call Us',
-      onClick: () => setPhoneDialogOpen(true),
+      onClick: () => {
+        track('contact_click', { channel: 'phone', page: currentPage() })
+        setPhoneDialogOpen(true)
+      },
     },
     {
       title: 'ᗯᕼᗩTᔕᗩᑭᑭ',
       subtitle: '+256 774 948 086',
       icon: IconBrandWhatsapp,
       buttonText: 'Text Us',
-      onClick: () => window.open(`https://wa.me/${SHOP_WHATSAPP_WA_ME}`, '_blank'),
+      onClick: () => {
+        track('contact_click', { channel: 'whatsapp', page: currentPage() })
+        window.open(`https://wa.me/${SHOP_WHATSAPP_WA_ME}`, '_blank')
+      },
     },
     {
       title: 'ᒪOᑕᗩTIOᑎ',
       subtitle: 'Kampala, Uganda',
       icon: MapPin,
       buttonText: 'Find Us',
-      onClick: () => window.open('https://maps.google.com/?q=Kampala,Uganda', '_blank'),
+      onClick: () => {
+        track('contact_click', { channel: 'maps', page: currentPage() })
+        window.open('https://maps.google.com/?q=Kampala,Uganda', '_blank')
+      },
     },
   ] as const
 
@@ -83,6 +97,7 @@ export default function Contact() {
         const whatsappLink = `https://wa.me/${SHOP_WHATSAPP_WA_ME}?text=${encodeURIComponent(whatsappMessage)}`
         window.open(whatsappLink, '_blank')
       }
+      track('contact_form_submit', { method: contactMethod })
       setFormData({ firstName: '', lastName: '', email: '', subject: '', message: '' })
       alert('Message sent successfully!')
     } catch (error) {

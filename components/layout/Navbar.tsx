@@ -12,6 +12,7 @@ import MysticalPiecesWord from '@/components/ui/MysticalPiecesWord'
 import LogoMark from '@/components/ui/LogoMark'
 import useScrollLock from '@/components/layout/useScrollLock'
 import { CartManager } from '@/lib/cart'
+import { track } from '@/lib/analytics'
 
 type IconProps = SVGProps<SVGSVGElement>
 
@@ -177,7 +178,8 @@ export default function Navbar() {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchQuery.trim()) {
-      console.log('Searching for:', searchQuery)
+      // Search terms only, cut short: a shop search names products, not people.
+      track('search', { query: searchQuery.trim().toLowerCase().slice(0, 60), results: filteredSuggestions.length })
     }
   }
 
@@ -199,10 +201,17 @@ export default function Navbar() {
     if (!isSearchOpen) setShowSuggestions(false)
   }
 
-  const handleSuggestionClick = (href: string) => {
+  const handleSuggestionClick = (item: SearchResult) => {
+    track('search_result_click', {
+      query: searchQuery.trim().toLowerCase().slice(0, 60),
+      product_id: item.product.id,
+      product: item.product.name,
+      category: item.product.category,
+      results: filteredSuggestions.length,
+    })
     setSearchQuery('')
     setIsSearchOpen(false)
-    window.location.href = href
+    window.location.href = item.href
   }
 
   const closeMenu = () => {
@@ -310,7 +319,7 @@ export default function Navbar() {
                           <div className="relative z-10 rounded-md bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 max-h-80 overflow-y-auto modal-scrollbar">
                             {filteredSuggestions.length > 0 ? (
                               filteredSuggestions.map((item) => (
-                                <div key={`${item.product.id}-${item.product.name}`} className="suggestion-item" onClick={() => handleSuggestionClick(item.href)}>
+                                <div key={`${item.product.id}-${item.product.name}`} className="suggestion-item" onClick={() => handleSuggestionClick(item)}>
                                   <span className="suggestion-category">{item.category} • {item.section}</span>
                                   <span className="suggestion-title">{item.product.name} - {item.product.brand}</span>
                                 </div>
@@ -458,7 +467,7 @@ export default function Navbar() {
                                 <div
                                   key={`${item.product.id}-${item.product.name}`}
                                   className="suggestion-item"
-                                  onClick={() => handleSuggestionClick(item.href)}
+                                  onClick={() => handleSuggestionClick(item)}
                                 >
                                   <span className="suggestion-category">
                                     {item.category} • {item.section}

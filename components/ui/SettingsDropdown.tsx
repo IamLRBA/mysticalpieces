@@ -7,6 +7,7 @@ import { Settings, Sun, Moon, Monitor, Palette, User, LogOut } from 'lucide-reac
 import { AuthManager } from '@/lib/auth'
 import ThemeSwitcher from '@/components/ui/ThemeSwitcher'
 import useScrollLock from '@/components/layout/useScrollLock'
+import { track } from '@/lib/analytics'
 
 type Theme = 'light' | 'dark' | 'system'
 
@@ -86,6 +87,7 @@ export default function SettingsDropdown({ variant = 'desktop', onOpenChange, on
   }, [theme])
 
   const handleThemeChange = (newTheme: Theme) => {
+    track('theme_change', { theme: newTheme, from: theme })
     setTheme(newTheme)
     setIsThemeOpen(false)
   }
@@ -126,6 +128,7 @@ export default function SettingsDropdown({ variant = 'desktop', onOpenChange, on
   }, [isOpen, isMobile, handleClose])
 
   const handleLogout = () => {
+    track('logout')
     AuthManager.logout()
     handleClose()
     router.push('/')

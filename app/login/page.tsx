@@ -10,6 +10,7 @@ import MysticalPiecesWord from '@/components/ui/MysticalPiecesWord'
 import Button from '@/components/ui/Button'
 import ScrollScale from '@/components/motion/ScrollScale'
 import { HeroEntrance } from '@/components/motion/HeroEntrance'
+import { track } from '@/lib/analytics'
 
 export default function LoginPage() {
   const [isLogin, setIsLogin] = useState(true)
@@ -78,11 +79,13 @@ export default function LoginPage() {
       })
       const payload = await res.json()
       if (!res.ok) {
+        track('login_failed', { status: res.status })
         setError(payload.error || 'Login failed')
         setLoading(false)
         return
       }
       AuthManager.setSessionUser(payload.user)
+      track('login')
       router.push('/account')
     } catch {
       setError('Login failed. Please try again.')
@@ -121,11 +124,13 @@ export default function LoginPage() {
       })
       const payload = await res.json()
       if (!res.ok) {
+        track('signup_failed', { status: res.status })
         setError(payload.error || 'Signup failed')
         setLoading(false)
         return
       }
       AuthManager.setSessionUser(payload.user)
+      track('signup', { with_photo: Boolean(profileImage) })
       router.push('/account')
     } catch {
       setError('Signup failed. Please try again.')

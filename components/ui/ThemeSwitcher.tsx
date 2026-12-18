@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Sun, Moon, Monitor, Palette } from 'lucide-react'
 import useScrollLock from '@/components/layout/useScrollLock'
+import { track } from '@/lib/analytics'
 
 type Theme = 'light' | 'dark' | 'system'
 
@@ -54,6 +55,7 @@ export default function ThemeSwitcher() {
   }, [theme])
 
   const handleThemeChange = (newTheme: Theme) => {
+    track('theme_change', { theme: newTheme, from: theme })
     setTheme(newTheme)
     setIsOpen(false)
   }

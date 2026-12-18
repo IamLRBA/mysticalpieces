@@ -11,6 +11,7 @@ import { SHOP_EMAIL } from '@/lib/constants/brand-contact'
 import SafeImage from '@/components/common/SafeImage'
 import ScrollScale from '@/components/motion/ScrollScale'
 import { HeroEntrance } from '@/components/motion/HeroEntrance'
+import { SHOP_CURRENCY, track } from '@/lib/analytics'
 
 export default function CheckoutPage() {
   const [cart, setCart] = useState<CartItem[]>([])
@@ -47,6 +48,17 @@ export default function CheckoutPage() {
     }
   }, [formData.city])
 
+  // Once per visit of the checkout page, with what is in the cart.
+  useEffect(() => {
+    const items = CartManager.getCart()
+    if (items.length === 0) return
+    track('begin_checkout', {
+      items: items.reduce((sum, item) => sum + item.quantity, 0),
+      products: items.length,
+      value: items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    })
+  }, [])
+
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {}
     
@@ -64,7 +76,10 @@ export default function CheckoutPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    if (!validateForm()) return
+    if (!validateForm()) {
+      track('checkout_invalid_form', { delivery: formData.deliveryOption })
+      return
+    }
     if (cart.length === 0) {
       alert('Your cart is empty!')
       return
@@ -124,15 +139,31 @@ export default function CheckoutPage() {
           /* ignore non-JSON error bodies */
         }
         setSubmitError(message)
+        track('checkout_failed', { status: apiRes.status, value: total })
         return
       }
 
       const order = (await apiRes.json()) as Order
+      // Sent before leaving the page; the tracker delivers it while the next page loads.
+      track(
+        'purchase',
+        {
+          order_id: order.id,
+          items: cart.reduce((sum, item) => sum + item.quantity, 0),
+          products: cart.length,
+          subtotal,
+          delivery_fee: deliveryFee,
+          delivery: formData.deliveryOption,
+          signed_in: orderPayload.userId !== null,
+        },
+        { amount: total, currency: SHOP_CURRENCY }
+      )
       OrderManager.addOrder(order)
       CartManager.clearCart()
       window.location.href = `/order-confirmation?orderId=${encodeURIComponent(order.id)}`
     } catch (e) {
       console.error('[checkout] order submit failed:', e)
+      track('checkout_failed', { status: 0, value: total })
       setSubmitError(
         'We could not reach the server to place your order. Check your connection and try again. If it keeps happening, contact us at ' +
           SHOP_EMAIL +

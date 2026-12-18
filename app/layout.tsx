@@ -12,6 +12,7 @@ import XavyrGuide from '@/components/xavyr/XavyrGuide'
 import KeyboardShortcuts from '@/components/ui/KeyboardShortcuts'
 import BackgroundOverlayPortal from '@/components/common/BackgroundOverlayPortal'
 import ScrollToTopOnRouteChange from '@/components/common/ScrollToTopOnRouteChange'
+import { LinkClickTracker } from '@/components/analytics/LinkClickTracker'
 
 export const metadata: Metadata = {
   title: 'MysticalPIECES - Future-Facing Thrift Store & Boutique',
@@ -95,6 +96,13 @@ export default function RootLayout({
         <meta name="theme-color" content="#27272A" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5" />
         <StructuredData />
+        {/* Queues custom events sent before om.js has loaded (lib/analytics.ts); om.js sends them once it has. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'window.openmetrics=window.openmetrics||{q:[],track:function(){this.q.push([].slice.call(arguments));return true}};',
+          }}
+        />
         <script
           defer
           src="/om.js"
@@ -107,6 +115,7 @@ export default function RootLayout({
           <ErrorBoundary>
             <BackgroundOverlayPortal />
             <ScrollToTopOnRouteChange />
+            <LinkClickTracker />
             <div className="relative z-10 min-h-screen flex flex-col">
               <SkipToContent />
               <Navbar />
