@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button'
 import SafeImage from '@/components/common/SafeImage'
 import ScrollScale from '@/components/motion/ScrollScale'
 import { HeroEntrance } from '@/components/motion/HeroEntrance'
+import { track } from '@/lib/analytics'
 
 export default function CartPage() {
   const [cart, setCart] = useState(CartManager.getCart())
@@ -44,6 +45,8 @@ export default function CartPage() {
   }, [])
 
   const removeItem = (index: number) => {
+    const item = cart[index]
+    if (item) track('remove_from_cart', { product_id: item.productId, product: item.name, quantity: item.quantity, price: item.price })
     setIsUpdating(true)
     CartManager.removeFromCart(index)
     setCart(CartManager.getCart())
@@ -53,6 +56,7 @@ export default function CartPage() {
   const changeQty = (index: number, delta: number) => {
     const item = cart[index]
     if (!item || !isMultiInventory(item.inventory_mode ?? 'unique')) return
+    track('cart_quantity_change', { product_id: item.productId, product: item.name, from: item.quantity, to: item.quantity + delta })
     setIsUpdating(true)
     CartManager.updateQuantity(index, item.quantity + delta)
     setCart(CartManager.getCart())
@@ -61,6 +65,10 @@ export default function CartPage() {
 
   const clearCart = () => {
     if (confirm('Are you sure you want to clear your cart?')) {
+      track('clear_cart', {
+        items: cart.reduce((sum, item) => sum + item.quantity, 0),
+        value: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+      })
       setIsUpdating(true)
       CartManager.clearCart()
       setCart([])

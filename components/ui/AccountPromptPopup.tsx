@@ -8,6 +8,7 @@ import { AuthManager } from '@/lib/auth'
 import Button from '@/components/ui/Button'
 import ModalCloseButton from '@/components/ui/ModalCloseButton'
 import useScrollLock from '@/components/layout/useScrollLock'
+import { currentPage, track } from '@/lib/analytics'
 
 export default function AccountPromptPopup() {
   const [showPopup, setShowPopup] = useState(false)
@@ -61,6 +62,7 @@ export default function AccountPromptPopup() {
   }, [])
 
   const handleDismiss = () => {
+    track('account_prompt_dismiss', { page: currentPage() })
     setShowPopup(false)
     setDismissed(true)
     // Store dismissal for 24 hours
@@ -68,6 +70,7 @@ export default function AccountPromptPopup() {
   }
 
   const handleSignUp = () => {
+    track('account_prompt_signup', { page: currentPage() })
     setShowPopup(false)
     router.push('/login')
   }

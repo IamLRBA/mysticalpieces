@@ -24,6 +24,7 @@ import { SLIDER_SYNC_EDGE_LINE_CLASS } from '@/lib/constants/slider-edge'
 import { featuredProductCardLayout } from '@/lib/product-card-layout'
 import ScrollScale from '@/components/motion/ScrollScale'
 import { HeroEntrance } from '@/components/motion/HeroEntrance'
+import { track } from '@/lib/analytics'
 
 interface Product {
   id: string
@@ -384,6 +385,14 @@ export default function ProductCategoryPage() {
   const openProductModal = useCallback((product: Product) => {
     setSelectedProduct(product)
     AuthManager.addViewedItem(product.id)
+    track('product_view', {
+      product_id: product.id,
+      product: product.name,
+      brand: product.brand,
+      category: product.category,
+      section: product.section,
+      price: product.price_ugx,
+    })
 
     const gen = ++quickViewFetchGen.current
     void (async () => {
@@ -818,6 +827,17 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
       if (!multi) setAddedToCart(true)
       return
     }
+
+    track('add_to_cart', {
+      product_id: product.id,
+      product: product.name,
+      category: product.category,
+      section: product.section,
+      size: cartItem.size,
+      color: cartItem.color,
+      quantity: cartItem.quantity,
+      price: cartItem.price,
+    })
 
     setTimeout(() => {
       setIsAddingToCart(false)

@@ -11,6 +11,7 @@ import { pickIntroBubbleMessage } from '@/lib/xavyr/intro-bubble'
 import { SCROLL_SHOW_BACK_TO_TOP } from '@/lib/xavyr/floating-layout'
 import { RESIZE_CURSOR, useXavyrPanelSize, type ResizeEdge } from '@/lib/xavyr/use-xavyr-panel-size'
 import type { XavyrLink, XavyrMessage } from '@/lib/xavyr/types'
+import { currentPage, track } from '@/lib/analytics'
 
 const INTRO_DELAY_MS = 6500
 const INTRO_AUTO_DISMISS_MS = 4000
@@ -161,6 +162,8 @@ export default function XavyrGuide() {
       if (!q || busy) return
 
       const userMsg: XavyrMessage = { id: newId(), role: 'user', content: q, timestamp: Date.now() }
+      // The question itself is not sent: visitors may type anything into a chat.
+      track('xavyr_question', { question_number: messages.filter((m) => m.role === 'user').length + 1, page: currentPage() })
       setMessages((prev) => [...prev, userMsg])
       setInput('')
       setBusy(true)
@@ -247,6 +250,7 @@ export default function XavyrGuide() {
   }, [open])
 
   const openPanel = () => {
+    track('xavyr_open', { page: currentPage() })
     clearIntroAutoDismiss()
     setOpen(true)
     setIntroBubble(false)

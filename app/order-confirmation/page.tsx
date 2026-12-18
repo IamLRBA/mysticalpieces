@@ -14,6 +14,7 @@ import { SHOP_EMAIL } from '@/lib/constants/brand-contact'
 import Button from '@/components/ui/Button'
 import SafeImage from '@/components/common/SafeImage'
 import { formatOrderReceiptDisplayName } from '@/lib/utils/order-display'
+import { track } from '@/lib/analytics'
 
 export default function OrderConfirmationPage() {
   const [order, setOrder] = useState<Order | null>(null)
@@ -100,6 +101,7 @@ export default function OrderConfirmationPage() {
         width: 800,
         backgroundColor: '#ffffff'
       })
+      track('receipt_download', { order_id: order.id })
     } catch (error) {
       console.error('Error downloading receipt:', error)
       alert('Failed to download receipt. Please try again.')
